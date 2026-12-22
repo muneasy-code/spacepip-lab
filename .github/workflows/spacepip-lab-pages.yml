@@ -1,0 +1,57 @@
+name: SPACEPIP LAB Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: spacepip-lab-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out LAB repository
+        uses: actions/checkout@v4
+
+      - name: Reassemble cleaned static build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .lab-payload/part-* > spacepip-lab-clean.tar.gz
+          mkdir dist
+          tar -xzf spacepip-lab-clean.tar.gz -C dist
+          test -f dist/index.html
+          test -f dist/assets/three.module.js
+          test -f dist/spacepip-lab-runtime.js
+          node --check dist/spacepip-lab-runtime.js
+          rm -f spacepip-lab-clean.tar.gz
+          rm -rf dist/.github dist/.lab-payload
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy SPACEPIP LAB
+        id: deployment
+        uses: actions/deploy-pages@v4
