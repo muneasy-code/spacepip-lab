@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat .lab-payload/part-* > spacepip-lab-clean.tar.gz
+          cat .lab-payload/part-{000..056} > spacepip-lab-clean.tar.gz
           mkdir dist
           tar -xzf spacepip-lab-clean.tar.gz -C dist
           test -f dist/index.html
