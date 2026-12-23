@@ -43,7 +43,7 @@ jobs:
       - name: Restore game dependencies
         run: |
           set -euo pipefail
-          cat legacy/.lab-payload/part-* | tar xz -C dist --skip-old-files --wildcards './assets/*.webp' './assets/*.ttf' './assets/*.bin' './assets/*.png' './assets/*.jpg'
+          cat legacy/.lab-payload/part-* | tar xz -C dist --skip-old-files --wildcards './assets/*.webp' './assets/*.ttf' './assets/*.bin' './assets/*.jpg'
           cat .runtime/part* | tar xz -C dist
           cd dist
           cp lucy-expedition-v1.mjs lucy-expedition-r251-20261127.mjs
