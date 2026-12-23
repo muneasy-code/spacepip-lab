@@ -35,6 +35,30 @@ jobs:
           rm -f spacepip-lab-clean.tar.gz
           rm -rf dist/.github dist/.lab-payload
 
+      - uses: actions/checkout@v4
+        with:
+          ref: 8cba55e77924056ff8fff72f05b3ed540d33ead3
+          path: legacy
+          persist-credentials: false
+      - name: Restore game dependencies
+        run: |
+          set -euo pipefail
+          cat legacy/.lab-payload/part-* | tar xz -C dist --skip-old-files --wildcards './assets/*.webp' './assets/*.ttf' './assets/*.bin' './assets/*.png' './assets/*.jpg'
+          cat .runtime/part* | tar xz -C dist
+          cd dist
+          cp lucy-expedition-v1.mjs lucy-expedition-r251-20261127.mjs
+          cp mars-stickers-v40-59.mjs mars-stickers-r251-20261127.mjs
+          cp assets/stickers/manifest.json assets/stickers/manifest-r251-20261127.json
+          find . -type f -name '*.map' -delete
+          node ../prepare.cjs
+      - name: Mobile flight test
+        timeout-minutes: 5
+        run: |
+          python -m pip install playwright==1.51.0
+          mkdir testroot
+          ln -s "$PWD/dist" testroot/spacepip-lab
+          python -m http.server 8217 --directory testroot --bind 127.0.0.1 2>/dev/null &
+          python check.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
