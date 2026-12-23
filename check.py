@@ -9,7 +9,8 @@ with sync_playwright() as pw:
  t=time.time()
  p.goto(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8217/spacepip-lab/',wait_until='domcontentloaded',timeout=90000)
  try:
-  p.wait_for_selector('#launch:enabled',timeout=30000)
+  p.wait_for_function("!document.querySelector('#launch').disabled || document.querySelector('#launch').textContent.includes('STARTFEHLER')",timeout=60000)
+  assert p.is_enabled('#launch'),p.locator('#error').text_content()[:350]
   print('READY',time.time()-t,flush=True)
   p.locator('#launch').tap(timeout=10000)
   p.wait_for_selector('#intro',state='hidden',timeout=35000)
@@ -17,6 +18,7 @@ with sync_playwright() as pw:
   print('FLIGHT',p.locator('body').inner_text()[:250],flush=True)
   p.locator('#pip-fasttravel-open').tap(timeout=10000)
   p.wait_for_selector('#pip-fasttravel-dialog[open]',timeout=15000)
+  assert p.evaluate("document.querySelector('#universe').width>0 && !!document.querySelector('#universe').getContext('webgl2')")
   print('MENU',p.locator('body').inner_text()[-300:],flush=True)
  finally:
   print(p.locator('#launch').text_content(),flush=True)

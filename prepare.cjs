@@ -8,3 +8,4 @@ for(const p of fs.readdirSync('.',{recursive:true})){
  fs.writeFileSync(p,s)
 }
 fs.writeFileSync('sw.js',"self.oninstall=e=>e.waitUntil(self.skipWaiting());self.onactivate=e=>e.waitUntil(self.clients.claim());")
+fs.copyFileSync('little-moons.js','little-moons-wonder-v2.js')
