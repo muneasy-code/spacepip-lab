@@ -78,3 +78,14 @@ jobs:
       - name: Deploy SPACEPIP LAB
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: check.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify published mobile flight
+        timeout-minutes: 5
+        run: |
+          python -m pip install playwright==1.51.0
+          python check.py "https://muneasy-code.github.io/spacepip-lab/?build=$GITHUB_SHA"

@@ -16,6 +16,7 @@ with sync_playwright() as pw:
   p.wait_for_selector('#intro',state='hidden',timeout=35000)
   p.wait_for_timeout(2000)
   print('FLIGHT',p.locator('body').inner_text()[:250],flush=True)
+  if p.is_visible('#pip-guide-close'): p.locator('#pip-guide-close').tap()
   p.locator('#pip-fasttravel-open').tap(timeout=10000)
   p.wait_for_selector('#pip-fasttravel-dialog[open]',timeout=15000)
   assert p.evaluate("document.querySelector('#universe').width>0 && !!document.querySelector('#universe').getContext('webgl2')")
